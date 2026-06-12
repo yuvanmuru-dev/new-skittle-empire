@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skittle Smasher — Taste the Rainbow!</title>
+    <style>
+        :root {
+            --bg1: #000000;
+            --bg2: #0a0a0a;
+            --panel: #111114;
+            --panel2: #1a1a1f;
+            --ink: #f5f5f5;
+            --ink-dim: #9a9aa5;
+            --red: #e8413c;
+            --orange: #f78f1e;
+            --yellow: #ffd23f;
+            --green: #5fce5a;
+            --purple: #a05bd4;
+            --blue: #4aa8ff;
+            --gold: #ffd23f;
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Comic Sans MS', 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(1200px 600px at 20% -10%, #1c1c22 0%, transparent 60%),
+                radial-gradient(900px 500px at 110% 110%, #201418 0%, transparent 55%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+            color: var(--ink);
+            overflow: hidden;
+        }
+
+        #game {
+            display: grid;
+            grid-template-columns: minmax(340px, 1.1fr) minmax(280px, 1fr) 400px;
+            gap: 12px;
+            height: 100vh;
+            padding: 12px;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, var(--panel), #0c0c0e);
+            border: 2px solid #2a2a32;
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .35) inset 0 0 0;
+        }
+
+        /* ---------- LEFT: big skittle ---------- */
+        #left {
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        #bakeryName {
+            margin-top: 14px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            color: var(--yellow);
+            text-shadow: 0 2px 0 rgba(0, 0, 0, .4);
+            cursor: pointer;
+        }
+
+        #counts {
+            text-align: center;
+            z-index: 3;
+        }
+
+        #bank {
+            font-size: 34px;
+            font-weight: 800;
+            text-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+        }
+
+        #bank small {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink-dim);
+        }
+
+        #sps {
+            font-size: 14px;
+            color: var(--ink-dim);
+            margin-top: 2px;
+        }
+
+        #buffBar {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            min-height: 44px;
+            z-index: 3;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .buff {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #0c0c0e;
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .buff .t {
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            background: #000a;
+            padding: 0 4px;
+            border-radius: 6px;
+        }
+
+        #skittleZone {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 260px;
+        }
+
+        #bigSkittle {
+            width: min(260px, 55%);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            background: radial-gradient(circle at 32% 28%, #ff9d97 0%, #f0473f 35%, #c41e1a 75%, #8e110f 100%);
+            box-shadow: 0 18px 50px rgba(232, 65, 60, .28), inset 0 -14px 24px rgba(0, 0, 0, .35), inset 0 10px 18px rgba(255, 255, 255, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .06s ease;
+            animation: breathe 3.2s ease-in-out infinite;
+        }
+
+        #bigSkittle.pressed {
+            transform: scale(.94);
+        }
+
+        #bigSkittle::before {
+            content: "";
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            z-index: -1;
+            background: conic-gradient(var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple), var(--red));
+            filter: blur(10px);
+            opacity: .55;
+            animation: spin 9s linear infinite;
+        }
+
+        #bigSkittle span {
+            font-size: 120px;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 6px 0 rgba(0, 0, 0, .25);
+            font-family: Georgia, serif;
+            transform: translateY(-4px);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                filter: none;
+            }
+
+            50% {
+                filter: brightness(1.08);
+            }
+        }
+
+        .floatNum {
+            position: absolute;
+            font-weight: 800;
+            font-size: 22px;
+            color: #fff;
+            text-shadow: 0 2px 0 #000a;
+            pointer-events: none;
+            animation: floatUp 1.1s ease-out forwards;
+            z-index: 8;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-90px);
+                opacity: 0;
+            }
+        }
+
+        .crumb {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: crumbFall .9s ease-in forwards;
+            z-index: 7;
+            box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .4);
+        }
+
+        @keyframes crumbFall {
+            to {
+                transform: translateY(140px) rotate(200deg);
+                opacity: 0;
+            }
+        }
+
+        /* sour slugs */
+        .slug {
+            position: absolute;
+            width: 54px;
+            height: 40px;
+            border-radius: 50% 50% 45% 45%;
+            cursor: pointer;
+            z-index: 4;
+            background: radial-gradient(circle at 35% 30%, #d8ff7a, #7fae22 60%, #4c6b10);
+            border: 2px solid #2f4506;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            animation: slugWiggle 1.6s ease-in-out infinite;
+        }
+
+        @keyframes slugWiggle {
+
+            0%,
+            100% {
+                transform: rotate(-6deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(6deg) scale(1.06);
+            }
+        }
+
+        .slug.hurt {
+            filter: brightness(1.6) saturate(.5);
+        }
+
+        /* golden skittle */
+        .goldenSkittle {
+            position: fixed;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            box-shadow: 0 0 26px 8px rgba(255, 210, 63, .55);
+            animation: goldPulse 1s ease-in-out infinite, popIn .4s ease;
+        }
+
+        .goldenSkittle.gold {
+            background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23f 50%, #b8860b);
+        }
+
+        .goldenSkittle.wrath {
+            background: radial-gradient(circle at 35% 30%, #ffb0b0, #d42a2a 50%, #5e0707);
+            box-shadow: 0 0 26px 8px rgba(220, 40, 40, .6);
+        }
+
+        @keyframes goldPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.12);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .stormBit {
+            position: fixed;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 59;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23f 55%, #b8860b);
+            box-shadow: 0 0 12px 3px rgba(255, 210, 63, .5);
+            animation: popIn .3s ease;
+        }
+
+        /* ---------- MIDDLE ---------- */
+        #middle {
+            min-width: 0;
+        }
+
+        #ticker {
+            padding: 10px 14px;
+            font-size: 14px;
+            color: var(--yellow);
+            border-bottom: 2px solid #2a2a32;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            font-style: italic;
+            background: #0c0c0e;
+        }
+
+        #tabs {
+            display: flex;
+            gap: 6px;
+            padding: 8px 10px 0;
+        }
+
+        .tabBtn {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            background: #0c0c0e;
+            color: var(--ink-dim);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tabBtn.active {
+            background: var(--panel2);
+            color: var(--yellow);
+        }
+
+        .tabPage {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px;
+            background: var(--panel2);
+            margin: 0 10px 10px;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .tabPage.active {
+            display: block;
+        }
+
+        .statRow {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #2a2a32;
+            font-size: 14px;
+        }
+
+        .statRow b {
+            color: var(--yellow);
+        }
+
+        h3.secHead {
+            margin: 14px 0 6px;
+            color: var(--green);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #achGrid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .ach {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            background: #0c0c0e;
+            border: 2px solid #2a2a32;
+        }
+
+        .ach.locked {
+            filter: grayscale(1) brightness(.45);
+        }
+
+        .ach.earned {
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(255, 210, 63, .35);
+        }
+
+        #ascendBox {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #0c0c0e;
+            border: 2px dashed var(--purple);
+            text-align: center;
+        }
+
+        .bigBtn {
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            background: linear-gradient(180deg, var(--purple), #6b2da0);
+            color: #fff;
+            box-shadow: 0 4px 0 #4a1d70;
+            margin-top: 8px;
+        }
+
+        .bigBtn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4a1d70;
+        }
+
+        .bigBtn.gold {
+            background: linear-gradient(180deg, #ffd23f, #e0a400);
+            color: #4a3000;
+            box-shadow: 0 4px 0 #9c7100;
+        }
+
+        .bigBtn:disabled {
+            filter: grayscale(.8) brightness(.6);
+            cursor: not-allowed;
+        }
+
+        textarea#saveBox {
+            width: 100%;
+            height: 110px;
+            background: #0a0a0c;
+            color: var(--ink);
+            border: 2px solid #2a2a32;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            padding: 8px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* ---------- RIGHT: store ---------- */
+        #storeHead {
+            padding: 10px 12px 6px;
+            border-bottom: 2px solid #2a2a32;
+            background: #0c0c0e;
+        }
+
+        #storeHead h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: var(--gold);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        #buyRow {
+            display: flex;
+            gap: 6px;
+        }
+
+        #buyRow button {
+            flex: 1;
+            padding: 6px 0;
+            font-family: inherit;
+            font-weight: 700;
+            border: 2px solid #2a2a32;
+            background: #131317;
+            color: var(--ink-dim);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        #buyRow button.on {
+            background: var(--green);
+            border-color: #2f7a2c;
+            color: #0b2b0a;
+        }
+
+        #buyRow button.sellOn {
+            background: var(--red);
+            border-color: #8e110f;
+            color: #fff;
+        }
+
+        #upGrid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 12px;
+            border-bottom: 2px solid #2a2a32;
+            min-height: 62px;
+            max-height: 170px;
+            overflow-y: auto;
+            background: #101013;
+        }
+
+        .up {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #1f1f26, #131317);
+            border: 2px solid var(--gold);
+        }
+
+        .up.cant {
+            border-color: #2a2a32;
+            filter: grayscale(.7) brightness(.6);
+            cursor: default;
+        }
+
+        #bldList {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .bld {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #1f1f26;
+            background: linear-gradient(90deg, #16161b, #131317);
+        }
+
+        .bld:hover {
+            background: #1f1f26;
+        }
+
+        .bld.cant {
+            filter: brightness(.55) saturate(.6);
+        }
+
+        .bld.hidden2 {
+            display: none;
+        }
+
+        .bld .ic {
+            font-size: 30px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .bld .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bld .nm {
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .bld .cost {
+            font-size: 13px;
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .bld.cant .cost {
+            color: var(--red);
+        }
+
+        .bld .own {
+            font-size: 26px;
+            font-weight: 800;
+            color: #4a4a55;
+            min-width: 46px;
+            text-align: right;
+        }
+
+        /* tooltip */
+        #tip {
+            position: fixed;
+            z-index: 100;
+            max-width: 280px;
+            background: #0a0a0c;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 13px;
+            pointer-events: none;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+        }
+
+        #tip .tn {
+            font-weight: 800;
+            color: var(--yellow);
+            font-size: 14px;
+        }
+
+        #tip .tc {
+            color: var(--green);
+            font-weight: 700;
+            margin: 2px 0;
+        }
+
+        #tip .td {
+            color: var(--ink);
+        }
+
+        #tip .tf {
+            color: var(--ink-dim);
+            font-style: italic;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        /* toast */
+        #toasts {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 10px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .toast {
+            background: #0c0c0e;
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+            animation: toastIn .3s ease;
+        }
+
+        .toast b {
+            color: var(--yellow);
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+        }
+
+        /* modal */
+        #modalWrap {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 4, 20, .75);
+            z-index: 150;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #modal {
+            width: min(480px, 92vw);
+            background: var(--panel);
+            border: 3px solid var(--purple);
+            border-radius: 20px;
+            padding: 18px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        #modal h2 {
+            margin: 0 0 10px;
+            color: var(--yellow);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0c0c0e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a32;
+            border-radius: 5px;
+        }
+
+        @media (max-width:1000px) {
+            body {
+                overflow-y: auto;
+            }
+
+            #game {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            #left {
+                min-height: 62vh;
+            }
+
+            #middle {
+                min-height: 50vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game">
+        <div id="left" class="panel">
+            <div id="bakeryName">Navneet's Candy Shop</div>
+            <div id="counts">
+                <div id="bank">0 <small>skittles</small></div>
+                <div id="sps">per second: 0</div>
+            </div>
+            <div id="buffBar"></div>
+            <div id="skittleZone">
+                <div id="bigSkittle"><span>S</span></div>
+            </div>
+        </div>
+
+        <div id="middle" class="panel">
+            <div id="ticker">Welcome to the candy shop!</div>
+            <div id="tabs">
+                <button class="tabBtn active" data-tab="stats">📊 Stats</button>
+                <button class="tabBtn" data-tab="ach">🏆 Trophies</button>
+                <button class="tabBtn" data-tab="opts">⚙️ Options</button>
+            </div>
+            <div class="tabPage active" id="page-stats"></div>
+            <div class="tabPage" id="page-ach"></div>
+            <div class="tabPage" id="page-opts">
+                <h3 class="secHead">Save your game</h3>
+                <p style="font-size:13px;color:var(--ink-dim);margin:4px 0 8px;">This game lives in your browser tab. To
+                    keep your progress, click <b>Export</b> and copy the code somewhere safe. Paste it back and click
+                    <b>Import</b> to continue later!</p>
+                <textarea id="saveBox" placeholder="Your save code appears here..."></textarea>
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                    <button class="bigBtn" id="btnExport">📤 Export save</button>
+                    <button class="bigBtn" id="btnImport">📥 Import save</button>
+                </div>
+                <h3 class="secHead">Settings</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="bigBtn" id="btnShort">🔢 Short numbers: OFF</button>
+                    <button class="bigBtn" id="btnSound">🔊 Sound: ON</button>
+                </div>
+                <h3 class="secHead">Danger zone</h3>
+                <button class="bigBtn" id="btnWipe"
+                    style="background:linear-gradient(180deg,var(--red),#8e110f);box-shadow:0 4px 0 #5e0707;">💥 Wipe
+                    everything</button>
+            </div>
+        </div>
+
+        <div id="right" class="panel">
+            <div id="storeHead">
+                <h2>🍬 CANDY STORE 🍬</h2>
+                <div id="buyRow">
+                    <button data-amt="1" class="on">Buy 1</button>
+                    <button data-amt="10">Buy 10</button>
+                    <button data-amt="100">Buy 100</button>
+                    <button id="sellBtn">Sell</button>
+                </div>
+            </div>
+            <div id="upGrid"></div>
+            <div id="bldList"></div>
+        </div>
+    </div>
+    <div id="tip"></div>
+    <div id="toasts"></div>
+    <div id="modalWrap">
+        <div id="modal"></div>
+    </div>
+    <script>
+        /* ================= DATA ================= */
+        const B = [
+            { n: 'Pointer Finger', ic: '👆', c: 15, s: 0.1, d: 'Pokes the big skittle for you every 10 seconds.', f: 'Poke poke poke.' },
+            { n: 'Candy Granny', ic: '👵', c: 100, s: 1, d: 'A nice granny to roll more skittles.', f: 'Smells faintly of strawberry.' },
+            { n: 'Rainbow Farm', ic: '🌈', c: 1100, s: 8, d: 'Grows skittle bushes at the end of rainbows.', f: 'Water daily with fruit punch.' },
+            { n: 'Sugar Mine', ic: '⛏️', c: 12000, s: 47, d: 'Digs up raw skittle ore from deep underground.', f: 'Watch out for cavity bats.' },
+            { n: 'Candy Factory', ic: '🏭', c: 130000, s: 260, d: 'Mass-produces skittles on conveyor belts.', f: 'Now with 30% more rainbow.' },
+            { n: 'Sweet Bank', ic: '🏦', c: 1.4e6, s: 1400, d: 'Earns interest on your skittle deposits.', f: 'Piggy banks hate this trick.' },
+            { n: 'Sugar Temple', ic: '🛕', c: 20e6, s: 7800, d: 'Ancient monks chant skittles into existence.', f: 'Ommm-nom-nom-nom.' },
+            { n: 'Flavor Wizard Tower', ic: '🧙', c: 330e6, s: 44000, d: 'Wizards transmute boring food into skittles.', f: 'Abraca-delicious!' },
+            { n: 'Rainbow Rocket', ic: '🚀', c: 5.1e9, s: 260000, d: 'Imports skittles from the candy moon.', f: 'The moon is NOT made of cheese.' },
+            { n: 'Taste Lab', ic: '⚗️', c: 75e9, s: 1.6e6, d: 'Scientists turn anything into skittles.', f: 'Lab coats are 80% sugar dust.' },
+            { n: 'Rainbow Portal', ic: '🌀', c: 1e12, s: 10e6, d: 'A doorway to the Skittleverse.', f: 'Do NOT lick the portal.' },
+            { n: 'Time Candy Machine', ic: '⏰', c: 14e12, s: 65e6, d: 'Grabs skittles before they were ever eaten.', f: 'Yesterday\u2019s candy, today!' },
+            { n: 'Anti-Sour Condenser', ic: '⚛️', c: 170e12, s: 430e6, d: 'Condenses pure sweetness out of thin air.', f: 'Handle with oven mitts.' },
+            { n: 'Rainbow Prism', ic: '🔮', c: 2.1e15, s: 2.9e9, d: 'Turns light itself into solid skittles.', f: 'Taste the light spectrum.' },
+            { n: 'Luck-O-Matic', ic: '🍀', c: 26e15, s: 21e9, d: 'Generates skittles out of pure good luck.', f: 'Lucky you!' },
+            { n: 'Fractal Flavor Engine', ic: '❄️', c: 310e15, s: 150e9, d: 'Makes skittles out of smaller skittles, forever.', f: 'It\u2019s skittles all the way down.' },
+        ];
+        const NB = B.length;
+        const TIER_OWN = [1, 5, 25, 50, 100, 150, 200, 250];
+        const TIER_MULT = [10, 50, 500, 5e4, 5e6, 5e8, 5e10, 5e12];
+        const TIER_ADJ = ['Sweeter', 'Super', 'Mega', 'Ultra', 'Hyper', 'Cosmic', 'Legendary', 'Mythic'];
+        const TIER_IC = ['🍭', '🍬', '🧁', '🍩', '🍫', '🌟', '💎', '👑'];
+        const FLAVOR_NAMES = ['Plain', 'Strawberry', 'Orange', 'Lemon', 'Lime', 'Grape', 'Cherry', 'Blue Raspberry', 'Watermelon', 'Peach', 'Mango', 'Tropical Punch', 'Wild Berry', 'Sour Apple', 'Dragonfruit', 'Cosmic Swirl'];
+
+        /* ---- build upgrade list ---- */
+        const UP = [];
+        function addUp(u) { u.id = UP.length; UP.push(u); return u; }
+        // Cursor specials
+        addUp({ n: 'Reinforced finger', ic: '💪', c: 100, d: 'Pointers and clicking are <b>twice</b> as efficient.', f: 'prod prod', t: 'curT', unlock: g => g.b[0] >= 1 });
+        addUp({ n: 'Carbon-fiber finger', ic: '🦾', c: 500, d: 'Pointers and clicking are <b>twice</b> as efficient.', f: 'Click harder.', t: 'curT', unlock: g => g.b[0] >= 1 });
+        addUp({ n: 'Robo finger', ic: '🤖', c: 10000, d: 'Pointers and clicking are <b>twice</b> as efficient.', f: 'BEEP BOOP POKE.', t: 'curT', unlock: g => g.b[0] >= 10 });
+        addUp({ n: 'Thousand thumbs', ic: '🖐️', c: 100000, d: 'Pointers gain <b>+0.1</b> skittles for every non-pointer building you own.', f: 'All thumbs.', t: 'curF', v: 0.1, unlock: g => g.b[0] >= 25 });
+        addUp({ n: 'Million thumbs', ic: '✋', c: 1e7, d: 'Multiplies the thumb bonus by <b>5</b>.', f: 'High five!', t: 'curFM', v: 5, unlock: g => g.b[0] >= 50 });
+        addUp({ n: 'Billion thumbs', ic: '🙌', c: 1e9, d: 'Multiplies the thumb bonus by <b>10</b>.', f: 'So many thumbs.', t: 'curFM', v: 10, unlock: g => g.b[0] >= 100 });
+        addUp({ n: 'Trillion thumbs', ic: '👐', c: 1e11, d: 'Multiplies the thumb bonus by <b>20</b>.', f: 'Thumbpocalypse.', t: 'curFM', v: 20, unlock: g => g.b[0] >= 150 });
+        // Tiered upgrades for buildings 1+
+        for (let i = 1; i < NB; i++) {
+            for (let t = 0; t < TIER_OWN.length; t++) {
+                addUp({
+                    n: `${TIER_ADJ[t]} ${B[i].n.toLowerCase()}s`, ic: TIER_IC[t], c: B[i].c * TIER_MULT[t],
+                    d: `${B[i].n}s are <b>twice</b> as efficient.`, f: B[i].f, t: 'tier', b: i,
+                    unlock: g => g.b[i] >= TIER_OWN[t]
+                });
+            }
+        }
+        // Mouse / clicking upgrades (+1% of SpS per click each)
+        const MICE = [['Sticky fingers', '🍯', 5e4, 1e3], ['Sugar gloves', '🧤', 5e6, 1e5], ['Candy gauntlet', '🥊', 5e8, 1e7], ['Rainbow touch', '🌈', 5e10, 1e9], ['Midas hands', '✨', 5e12, 1e11]];
+        MICE.forEach(([n, ic, c, need]) => addUp({ n, ic, c, d: 'Clicking gains <b>+1%</b> of your skittles per second.', f: 'Don\u2019t lick your fingers.', t: 'mouse', unlock: g => g.handmade >= need }));
+        // Kitten equivalents — Candy Cats (scale with Rainbow)
+        const CATS = [['Candy kittens', '🐱', 13, 9e6, .1], ['Candy cats', '😺', 25, 9e9, .125], ['Candy cat chefs', '🐈', 50, 9e12, .15], ['Candy cat managers', '😸', 75, 9e15, .175], ['Candy cat wizards', '🐈‍⬛', 100, 9e18, .2], ['Candy cat overlords', '😼', 150, 9e21, .2]];
+        CATS.forEach(([n, ic, need, c, v]) => addUp({ n, ic, c, v, d: `You gain <b>more skittles</b> the fuller your Rainbow is. <i>(needs ${need} trophies)</i>`, f: 'meow nom nom', t: 'cat', unlock: g => g.ach.size >= need }));
+        // Golden skittle upgrades
+        addUp({ n: 'Lucky day', ic: '🍀', c: 7.77e7, d: 'Golden skittles appear <b>twice as often</b> and stay twice as long.', f: 'Feeling lucky?', t: 'gFreq', unlock: g => g.goldenClicks >= 7 });
+        addUp({ n: 'Serendipity', ic: '🌠', c: 7.77e9, d: 'Golden skittles appear <b>twice as often</b> and stay twice as long.', f: 'What a coincidence!', t: 'gFreq', unlock: g => g.goldenClicks >= 27 });
+        addUp({ n: 'Get lucky', ic: '🎰', c: 7.77e11, d: 'Golden skittle effects last <b>twice as long</b>.', f: 'You lucky duck.', t: 'gDur', unlock: g => g.goldenClicks >= 77 });
+        // Flavored candy upgrades (flat multipliers, unlock by total baked)
+        const FLAV = [
+            ['Strawberry burst', '🍓', 5e4, .02], ['Orange fizz', '🍊', 2.5e5, .02], ['Lemon zing', '🍋', 1e6, .02], ['Lime twist', '🍈', 5e6, .02],
+            ['Grape galaxy', '🍇', 2.5e7, .02], ['Cherry bomb', '🍒', 1e8, .03], ['Watermelon wave', '🍉', 5e8, .03], ['Peach dream', '🍑', 2.5e9, .03],
+            ['Blueberry blast', '🫐', 1e10, .03], ['Pineapple punch', '🍍', 5e10, .03], ['Mango madness', '🥭', 2.5e11, .04], ['Kiwi kick', '🥝', 1e12, .04],
+            ['Coconut cloud', '🥥', 5e12, .04], ['Banana bonanza', '🍌', 2.5e13, .04], ['Apple armada', '🍎', 1e14, .04], ['Melon meteor', '🍈', 5e14, .05],
+            ['Tropical tornado', '🌺', 2.5e15, .05], ['Sour supernova', '⚡', 1e16, .05], ['Rainbow royale', '🌈', 5e16, .05], ['Cosmic candy', '🪐', 2.5e17, .05],
+            ['Galactic gumdrop', '🌌', 1e18, .05], ['Infinity flavor', '♾️', 1e19, .05],
+        ];
+        FLAV.forEach(([n, ic, need, v]) => addUp({ n, ic, c: need * 0.8, v: 1 + v, d: `Skittle production <b>+${Math.round(v * 100)}%</b>.`, f: 'A brand new flavor!', t: 'flav', unlock: g => g.total >= need }));
+        // Sour (grandmapocalypse) chain
+        addUp({ n: 'Forbidden sour recipe', ic: '📗', c: 6.66e6, d: 'Candy Grannies are <b>twice</b> as efficient... but they discover SOUR. Sour skittles and sour slugs will appear! (Slugs nibble your skittles, but pop them for a big payout!)', f: 'It tastes... different.', t: 'sour1', unlock: g => g.b[1] >= 40 && g.total >= 1e6 });
+        addUp({ n: 'Communal sour vat', ic: '🛢️', c: 6.66e9, d: 'Candy Grannies are <b>twice</b> as efficient. Even more sour skittles appear.', f: 'The vat bubbles ominously.', t: 'sour2', unlock: g => g.up.has(idOf('Forbidden sour recipe')) });
+        addUp({ n: 'Rainbow treaty', ic: '🕊️', c: 6.66e9, d: 'The grannies calm down. <b>Ends sour mode</b> — no more sour skittles or slugs.', f: 'Peace at last. And dessert.', t: 'truce', unlock: g => g.sour > 0 });
+        function idOf(name) { const u = UP.find(u => u.n === name); return u ? u.id : -1; }
+
+        /* ---- achievements ---- */
+        const ACH = [];
+        function addAch(n, ic, d, check) { ACH.push({ id: ACH.length, n, ic, d, check }); }
+        const BAKE_M = [[100, 'First taste'], [1e3, 'Sweet tooth'], [1e4, 'Sugar rush'], [1e5, 'Candy apprentice'], [1e6, 'Skittle millionaire'], [1e7, 'Flavor fountain'], [1e8, 'Rainbow wrangler'], [1e9, 'Skittle billionaire'], [1e10, 'Candy tycoon'], [1e11, 'Sugar storm'], [1e12, 'Skittle trillionaire'], [1e13, 'Taste the power'], [1e14, 'Rainbow overlord'], [1e15, 'Quadrillion crunch'], [1e16, 'Candy cosmos'], [1e17, 'Sweet singularity'], [1e18, 'Quintillion quest'], [1e19, 'Flavor infinity'], [1e20, 'Beyond the rainbow'], [1e21, 'Sextillion snacker']];
+        BAKE_M.forEach(([v, n]) => addAch(n, '🍬', `Make <b>${v.toExponential(0).replace('e+', 'e')}</b> skittles in total.`, g => g.total >= v));
+        const BLD_M = [[1, 'novice'], [25, 'fan'], [50, 'collector'], [100, 'tycoon'], [150, 'empire'], [200, 'legend']];
+        for (let i = 0; i < NB; i++) BLD_M.forEach(([v, suf]) => addAch(`${B[i].n} ${suf}`, B[i].ic, `Own <b>${v}</b> ${B[i].n}${v > 1 ? 's' : ''}.`, g => g.b[i] >= v));
+        [[100, 'Click rookie'], [1000, 'Click champ'], [10000, 'Click machine'], [100000, 'Click tornado'], [1000000, 'The Clickening']].forEach(([v, n]) => addAch(n, '🖱️', `Click the big skittle <b>${v.toLocaleString()}</b> times.`, g => g.clicks >= v));
+        [[1e3, 'Handmade hero'], [1e5, 'Artisan candy'], [1e7, 'Hand-crafted legend'], [1e9, 'Fingers of fortune']].forEach(([v, n]) => addAch(n, '🤲', `Make <b>${fmtStatic(v)}</b> skittles just from clicking.`, g => g.handmade >= v));
+        [[1, 'Shiny!'], [7, 'Lucky charm'], [27, 'Rainbow chaser'], [77, 'Fortune\u2019s friend'], [177, 'Golden hunter'], [777, 'Leprechaun']].forEach(([v, n]) => addAch(n, '⭐', `Click <b>${v}</b> golden skittle${v > 1 ? 's' : ''}.`, g => g.goldenClicks >= v));
+        [[100, 'Builder'], [400, 'Architect'], [800, 'Candy city']].forEach(([v, n]) => addAch(n, '🏗️', `Own <b>${v}</b> buildings in total.`, g => g.b.reduce((a, x) => a + x, 0) >= v));
+        [[20, 'Upgrader'], [50, 'Enhancer'], [100, 'Maxed out']].forEach(([v, n]) => addAch(n, '⬆️', `Buy <b>${v}</b> upgrades.`, g => g.up.size >= v));
+        [[1, 'Slug squisher'], [25, 'Slug exterminator'], [100, 'Sluggernaut']].forEach(([v, n]) => addAch(n, '🐌', `Pop <b>${v}</b> sour slug${v > 1 ? 's' : ''}.`, g => g.slugsPopped >= v));
+        [[1e4, 'Humming along'], [1e6, 'Production line'], [1e8, 'Mass production'], [1e10, 'Industrial rainbow'], [1e12, 'Planetary candy']].forEach(([v, n]) => addAch(n, '⚙️', `Reach <b>${fmtStatic(v)}</b> skittles per second.`, g => g.peakSps >= v));
+        addAch('Taste the Rainbow', '🌈', '<b>Ascend</b> for the first time.', g => g.ascensions >= 1);
+        addAch('Double rainbow', '🌈', 'Ascend <b>twice</b>.', g => g.ascensions >= 2);
+        addAch('Sour power', '🍏', 'Unleash the <b>sour recipe</b>.', g => g.sour >= 1);
+        function fmtStatic(n) { if (n >= 1e9) return (n / 1e9) + ' billion'; if (n >= 1e6) return (n / 1e6) + ' million'; return n.toLocaleString(); }
+        /* ================= STATE ================= */
+        let G;
+        function freshGame(keep) {
+            return {
+                bank: 0, total: 0, allTime: keep ? keep.allTime : 0, handmade: keep ? keep.handmade : 0,
+                clicks: keep ? keep.clicks : 0, goldenClicks: keep ? keep.goldenClicks : 0, slugsPopped: keep ? keep.slugsPopped : 0,
+                b: Array(NB).fill(0), up: new Set(), ach: keep ? keep.ach : new Set(),
+                sour: 0, prestige: keep ? keep.prestige : 0, ascensions: keep ? keep.ascensions : 0,
+                peakSps: keep ? keep.peakSps : 0, start: Date.now(),
+            };
+        }
+        G = freshGame(null);
+        let buffs = {};        // key -> {ic,label,mult,clickMult,end}
+        let slugs = [];        // {el,eaten,hp,angle}
+        let buyAmt = 1, sellMode = false, shortNums = false, soundOn = true;
+        let lastT = performance.now();
+
+        /* ================= NUMBERS ================= */
+        const ILLIONS = ['million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion', 'undecillion'];
+        const SHORTS = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc'];
+        function fmt(n) {
+            if (!isFinite(n)) return '∞';
+            if (n < 0) return '-' + fmt(-n);
+            if (n < 1e6) return Math.floor(n).toLocaleString();
+            let tier = Math.min(Math.floor(Math.log10(n) / 3) - 2, ILLIONS.length - 1);
+            let v = n / Math.pow(10, (tier + 2) * 3);
+            return v.toFixed(3).replace(/\.?0+$/, '') + (shortNums ? SHORTS[tier] : ' ' + ILLIONS[tier]);
+        }
+        function fmtSps(n) { if (n < 1e6) return (Math.round(n * 10) / 10).toLocaleString(); return fmt(n); }
+        function fmtTime(s) { s = Math.ceil(s); if (s < 60) return s + 's'; if (s < 3600) return Math.floor(s / 60) + 'm ' + (s % 60) + 's'; return Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm'; }
+
+        /* ================= MATH ================= */
+        function tiersOwned(i) { let c = 0; for (const u of UP) { if (u.t === 'tier' && u.b === i && G.up.has(u.id)) c++; } return c; }
+        function cursorTiers() { let c = 0; for (const u of UP) if (u.t === 'curT' && G.up.has(u.id)) c++; return c; }
+        function fingerBonus() { // per cursor, also added to clicks
+            let has = false, mult = 1;
+            for (const u of UP) { if (u.t === 'curF' && G.up.has(u.id)) has = true; if (u.t === 'curFM' && G.up.has(u.id)) mult *= u.v; }
+            if (!has) return 0;
+            const nonCursor = G.b.reduce((a, x) => a + x, 0) - G.b[0];
+            return 0.1 * nonCursor * mult;
+        }
+        function buildingCps(i) {
+            if (i === 0) return G.b[0] * (B[0].s * Math.pow(2, cursorTiers()) + fingerBonus());
+            let m = Math.pow(2, tiersOwned(i));
+            if (i === 1) { if (G.up.has(idOf('Forbidden sour recipe'))) m *= 2; if (G.up.has(idOf('Communal sour vat'))) m *= 2; }
+            return G.b[i] * B[i].s * m;
+        }
+        function catMult() {
+            const rainbow = G.ach.size * 4 / 100;
+            let m = 1;
+            for (const u of UP) if (u.t === 'cat' && G.up.has(u.id)) m *= (1 + u.v * rainbow);
+            return m;
+        }
+        function flavMult() { let m = 1; for (const u of UP) if (u.t === 'flav' && G.up.has(u.id)) m *= u.v; return m; }
+        function buffCpsMult() { let m = 1; for (const k in buffs) m *= buffs[k].mult || 1; return m; }
+        function buffClickMult() { let m = 1; for (const k in buffs) m *= buffs[k].clickMult || 1; return m; }
+        function rawCps() { // before slugs wither, includes everything else
+            let s = 0; for (let i = 0; i < NB; i++) s += buildingCps(i);
+            return s * flavMult() * catMult() * (1 + G.prestige * 0.01) * buffCpsMult();
+        }
+        function cps() { return rawCps() * (1 - 0.05 * slugs.length); }
+        function mouseCount() { let c = 0; for (const u of UP) if (u.t === 'mouse' && G.up.has(u.id)) c++; return c; }
+        function clickPower() {
+            return (1 + fingerBonus() + cps() * 0.01 * mouseCount()) * Math.pow(2, Math.min(cursorTiers(), 3)) * buffClickMult();
+        }
+        function priceOf(i, amount) { // total cost of next `amount`
+            let owned = G.b[i], total = 0;
+            for (let k = 0; k < amount; k++) total += B[i].c * Math.pow(1.15, owned + k);
+            return Math.ceil(total);
+        }
+        function refundOf(i, amount) {
+            amount = Math.min(amount, G.b[i]); let total = 0;
+            for (let k = 1; k <= amount; k++) total += B[i].c * Math.pow(1.15, G.b[i] - k);
+            return Math.floor(total * 0.25);
+        }
+        function gFreqMult() { let m = 1; for (const u of UP) if (u.t === 'gFreq' && G.up.has(u.id)) m *= 0.5; return m; }
+        function gLifeMult() { let m = 1; for (const u of UP) if (u.t === 'gFreq' && G.up.has(u.id)) m *= 2; return m; }
+        function gEffMult() { return G.up.has(idOf('Get lucky')) ? 2 : 1; }
+        function earn(n) { G.bank += n; G.total += n; G.allTime += n; }
+
+        /* ================= DOM helpers ================= */
+        const $ = id => document.getElementById(id);
+        const tip = $('tip');
+        function showTip(html, e) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); }
+        function moveTip(e) {
+            let x = e.clientX + 16, y = e.clientY + 16;
+            const r = tip.getBoundingClientRect();
+            if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 12;
+            if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 12;
+            tip.style.left = x + 'px'; tip.style.top = y + 'px';
+        }
+        function hideTip() { tip.style.display = 'none'; }
+        function toast(html) {
+            const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
+            $('toasts').appendChild(t); setTimeout(() => t.remove(), 4000);
+        }
+
+        /* ================= SOUND ================= */
+        let AC = null;
+        function blip(freq, dur = 0.07, type = 'square', vol = 0.05) {
+            if (!soundOn) return;
+            try {
+                AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+                const o = AC.createOscillator(), g = AC.createGain();
+                o.type = type; o.frequency.value = freq; g.gain.value = vol;
+                g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+                o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+            } catch (e) { }
+        }
+
+        /* ================= STORE ================= */
+        const bldRows = [];
+        function buildStore() {
+            const list = $('bldList'); list.innerHTML = '';
+            for (let i = 0; i < NB; i++) {
+                const row = document.createElement('div'); row.className = 'bld hidden2'; row.dataset.i = i;
+                row.innerHTML = `<div class="ic">${B[i].ic}</div><div class="info"><div class="nm">${B[i].n}</div><div class="cost"></div></div><div class="own">0</div>`;
+                row.onclick = () => { buyBuilding(i); };
+                row.onmousemove = e => { tipBld(i, e); };
+                row.onmouseleave = hideTip;
+                list.appendChild(row); bldRows.push(row);
+            }
+        }
+        function tipBld(i, e) {
+            const each = buildingCps(i) / (G.b[i] || 1);
+            const tot = buildingCps(i);
+            let html = `<div class="tn">${B[i].ic} ${B[i].n}</div>`;
+            if (sellMode) html += `<div class="tc">Sell ${Math.min(buyAmt, G.b[i])} for ${fmt(refundOf(i, buyAmt))} skittles</div>`;
+            else html += `<div class="tc">Cost: ${fmt(priceOf(i, buyAmt))} skittles</div>`;
+            html += `<div class="td">${B[i].d}</div>`;
+            if (G.b[i] > 0) html += `<div class="td" style="margin-top:4px;">• each makes <b>${fmtSps(each)}</b>/s<br>• your ${G.b[i]} make <b>${fmtSps(tot)}</b>/s total</div>`;
+            html += `<div class="tf">"${B[i].f}"</div>`;
+            showTip(html, e);
+        }
+        function buyBuilding(i) {
+            if (sellMode) {
+                const n = Math.min(buyAmt, G.b[i]); if (n <= 0) return;
+                G.bank += refundOf(i, n); G.b[i] -= n; blip(220, .08, 'sawtooth'); refreshStore(true); return;
+            }
+            const cost = priceOf(i, buyAmt);
+            if (G.bank < cost) return;
+            G.bank -= cost; G.b[i] += buyAmt; blip(520 + i * 30, .06); refreshStore(true);
+        }
+        let upKey = '';
+        function refreshStore(force) {
+            // buildings
+            for (let i = 0; i < NB; i++) {
+                const row = bldRows[i];
+                const visible = G.b[i] > 0 || G.bank >= B[i].c * 0.5 || G.total >= B[i].c * 0.5 || (i > 0 && G.b[i - 1] > 0);
+                row.classList.toggle('hidden2', !visible);
+                if (!visible) continue;
+                const cost = priceOf(i, buyAmt);
+                row.querySelector('.cost').textContent = sellMode ? ('sell: ' + fmt(refundOf(i, buyAmt))) : fmt(cost);
+                row.querySelector('.own').textContent = G.b[i];
+                row.classList.toggle('cant', !sellMode && G.bank < cost);
+            }
+            // upgrades
+            const avail = UP.filter(u => !G.up.has(u.id) && u.unlock(G)).sort((a, b) => a.c - b.c);
+            const key = avail.map(u => u.id).join(',');
+            if (key !== upKey || force === true) {
+                upKey = key;
+                const grid = $('upGrid'); grid.innerHTML = '';
+                avail.forEach(u => {
+                    const d = document.createElement('div'); d.className = 'up'; d.textContent = u.ic; d.dataset.id = u.id;
+                    d.onclick = () => buyUpgrade(u.id);
+                    d.onmousemove = e => showTip(`<div class="tn">${u.ic} ${u.n}</div><div class="tc">Cost: ${fmt(u.c)} skittles</div><div class="td">${u.d}</div><div class="tf">"${u.f}"</div>`, e);
+                    d.onmouseleave = hideTip;
+                    grid.appendChild(d);
+                });
+            }
+            document.querySelectorAll('#upGrid .up').forEach(d => {
+                d.classList.toggle('cant', G.bank < UP[+d.dataset.id].c);
+            });
+        }
+        function buyUpgrade(id) {
+            const u = UP[id];
+            if (G.up.has(id) || G.bank < u.c || !u.unlock(G)) return;
+            G.bank -= u.c; G.up.add(id); blip(880, .1, 'triangle');
+            if (u.t === 'sour1' || u.t === 'sour2') { G.sour = (u.t === 'sour1') ? 1 : 2; toast('🍏 <b>The candy turns SOUR...</b> watch for red skittles and slugs!'); }
+            if (u.t === 'truce') { G.sour = 0; slugs.forEach(s => s.el.remove()); slugs = []; toast('🕊️ <b>Peace!</b> The sourness fades away.'); }
+            hideTip(); refreshStore(true);
+        }
+        /* ================= BIG SKITTLE CLICK ================= */
+        const SK_COLORS = ['#e8413c', '#f78f1e', '#ffd23f', '#5fce5a', '#a05bd4'];
+        const zone = $('skittleZone'), big = $('bigSkittle');
+        function doClick(e) {
+            const v = clickPower();
+            earn(v); G.clicks++; G.handmade += v;
+            big.classList.add('pressed'); setTimeout(() => big.classList.remove('pressed'), 60);
+            blip(300 + Math.random() * 200, .04, 'square', .03);
+            const r = zone.getBoundingClientRect();
+            const x = (e.clientX || r.left + r.width / 2) - r.left, y = (e.clientY || r.top + r.height / 2) - r.top;
+            const f = document.createElement('div'); f.className = 'floatNum'; f.textContent = '+' + fmt(v);
+            f.style.left = (x - 20 + Math.random() * 40) + 'px'; f.style.top = (y - 30) + 'px';
+            zone.appendChild(f); setTimeout(() => f.remove(), 1100);
+            if (zone.querySelectorAll('.crumb').length < 30) {
+                const c = document.createElement('div'); c.className = 'crumb';
+                c.style.background = SK_COLORS[Math.floor(Math.random() * SK_COLORS.length)];
+                c.style.left = (x - 6 + Math.random() * 60 - 30) + 'px'; c.style.top = (y + Math.random() * 20) + 'px';
+                zone.appendChild(c); setTimeout(() => c.remove(), 900);
+            }
+        }
+        big.addEventListener('mousedown', doClick);
+        big.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) doClick(t); }, { passive: false });
+
+        /* ================= BUFFS ================= */
+        function addBuff(key, ic, label, secs, mult, clickMult) {
+            secs *= (key.startsWith('g_') ? gEffMult() : 1);
+            const now = Date.now();
+            if (buffs[key]) buffs[key].end += secs * 1000;
+            else buffs[key] = { ic, label, mult: mult || 1, clickMult: clickMult || 1, end: now + secs * 1000 };
+            renderBuffs();
+        }
+        function renderBuffs() {
+            const bar = $('buffBar'); bar.innerHTML = '';
+            const now = Date.now();
+            for (const k in buffs) {
+                if (buffs[k].end <= now) { delete buffs[k]; continue; }
+                const d = document.createElement('div'); d.className = 'buff';
+                d.innerHTML = `${buffs[k].ic}<div class="t">${Math.ceil((buffs[k].end - now) / 1000)}s</div>`;
+                d.title = buffs[k].label; bar.appendChild(d);
+            }
+        }
+
+        /* ================= GOLDEN / SOUR SKITTLES ================= */
+        let nextGolden = Date.now() + 30000; // first one comes quick to hook the kids
+        function scheduleGolden() { nextGolden = Date.now() + (100 + Math.random() * 200) * 1000 * gFreqMult(); }
+        function spawnGolden() {
+            const isWrath = G.sour > 0 && Math.random() < (G.sour === 1 ? 0.33 : 0.66);
+            const el = document.createElement('div');
+            el.className = 'goldenSkittle ' + (isWrath ? 'wrath' : 'gold');
+            el.textContent = isWrath ? '😖' : '⭐';
+            el.style.left = (60 + Math.random() * (innerWidth - 180)) + 'px';
+            el.style.top = (60 + Math.random() * (innerHeight - 180)) + 'px';
+            let alive = true;
+            const grab = () => { if (!alive) return; alive = false; el.remove(); G.goldenClicks++; blip(1200, .15, 'triangle', .08); (isWrath ? wrathEffect() : goldenEffect()); };
+            el.onmousedown = grab; el.addEventListener('touchstart', e => { e.preventDefault(); grab(); }, { passive: false });
+            document.body.appendChild(el);
+            setTimeout(() => { if (alive) { alive = false; el.remove(); } }, 13000 * Math.min(gLifeMult(), 4));
+        }
+        function goldenEffect() {
+            const roll = Math.random();
+            if (roll < 0.40) { // Lucky!
+                const gain = Math.min(G.bank * 0.15, cps() * 900) + 13;
+                earn(gain); toast(`🍀 <b>Lucky!</b> +${fmt(gain)} skittles!`);
+            } else if (roll < 0.80) { addBuff('g_frenzy', '🔥', 'Frenzy! ×7 production', 77, 7, 1); toast('🔥 <b>FRENZY!</b> Skittle production ×7 for 77 seconds!'); }
+            else if (roll < 0.90) { // building special
+                const eligible = []; for (let i = 0; i < NB; i++) if (G.b[i] >= 10) eligible.push(i);
+                if (!eligible.length) { const gain = cps() * 60 + 13; earn(gain); toast(`🍀 <b>Lucky!</b> +${fmt(gain)} skittles!`); return; }
+                const i = eligible[Math.floor(Math.random() * eligible.length)];
+                addBuff('g_bspec', '🏗️', `${B[i].n} power!`, 30, 1 + G.b[i] * 0.1, 1);
+                toast(`${B[i].ic} <b>${B[i].n} power!</b> Production ×${(1 + G.b[i] * 0.1).toFixed(1)} for 30s!`);
+            }
+            else if (roll < 0.96) { addBuff('g_click', '👆', 'Click frenzy! ×777 clicks', 13, 1, 777); toast('👆 <b>CLICK FRENZY!</b> Clicking power ×777 for 13 seconds — CLICK CLICK CLICK!'); }
+            else { skittleStorm(); toast('🌧️ <b>SKITTLE STORM!</b> Grab them all!'); }
+        }
+        function wrathEffect() {
+            const roll = Math.random();
+            if (roll < 0.45) { addBuff('w_clot', '🐌', 'Clot: production halved', 66, 0.5, 1); toast('🐌 <b>Clot...</b> production halved for 66s.'); }
+            else if (roll < 0.60) { addBuff('w_elder', '😈', 'SOUR FRENZY ×666', 6, 666, 1); toast('😈 <b>SOUR FRENZY!!</b> Production ×666 for 6 seconds!!'); }
+            else if (roll < 0.85) { const gain = Math.min(G.bank * 0.15, cps() * 900) + 13; earn(gain); toast(`🍀 <b>Sour but lucky!</b> +${fmt(gain)} skittles!`); }
+            else { addBuff('g_frenzy', '🔥', 'Frenzy! ×7 production', 77, 7, 1); toast('🔥 <b>FRENZY!</b> ×7 production for 77 seconds!'); }
+        }
+        function skittleStorm() {
+            let count = 0;
+            const iv = setInterval(() => {
+                if (count++ > 16) { clearInterval(iv); return; }
+                const el = document.createElement('div'); el.className = 'stormBit'; el.textContent = '🍬';
+                el.style.left = (20 + Math.random() * (innerWidth - 80)) + 'px';
+                el.style.top = (20 + Math.random() * (innerHeight - 80)) + 'px';
+                let alive = true;
+                const grab = () => { if (!alive) return; alive = false; el.remove(); const g = cps() * (60 + Math.random() * 120) + 13; earn(g); blip(900, .06, 'triangle'); toast(`🍬 +${fmt(g)}!`); };
+                el.onmousedown = grab; el.addEventListener('touchstart', e => { e.preventDefault(); grab(); }, { passive: false });
+                document.body.appendChild(el);
+                setTimeout(() => { if (alive) { alive = false; el.remove(); } }, 5000);
+            }, 420);
+        }
+
+        /* ================= SOUR SLUGS (wrinklers) ================= */
+        let nextSlug = 0;
+        function spawnSlug() {
+            if (slugs.length >= 10) return;
+            const el = document.createElement('div'); el.className = 'slug'; el.textContent = '🐌';
+            const angle = Math.random() * Math.PI * 2;
+            const slug = { el, eaten: 0, hp: 3, angle };
+            const hit = () => {
+                slug.hp--; el.classList.add('hurt'); setTimeout(() => el.classList.remove('hurt'), 120); blip(180, .06, 'sawtooth');
+                if (slug.hp <= 0) {
+                    const payout = slug.eaten * 1.5 + cps() * 10;
+                    earn(payout); G.slugsPopped++;
+                    toast(`💥 <b>Slug popped!</b> It spits back ${fmt(payout)} skittles!`);
+                    el.remove(); slugs.splice(slugs.indexOf(slug), 1);
+                }
+            };
+            el.onmousedown = hit; el.addEventListener('touchstart', e => { e.preventDefault(); hit(); }, { passive: false });
+            zone.appendChild(el); positionSlug(slug); slugs.push(slug);
+        }
+        function positionSlug(s) {
+            const r = big.getBoundingClientRect(), z = zone.getBoundingClientRect();
+            const cx = r.left - z.left + r.width / 2, cy = r.top - z.top + r.height / 2, rad = r.width / 2 + 30;
+            s.el.style.left = (cx + Math.cos(s.angle) * rad - 27) + 'px';
+            s.el.style.top = (cy + Math.sin(s.angle) * rad - 20) + 'px';
+        }
+
+        /* ================= NEWS TICKER ================= */
+        function newsPool() {
+            const tot = G.total, gr = G.b[1];
+            const p = [
+                '“Local kid clicks giant skittle, refuses to elaborate.”',
+                '“Scientists confirm: rainbows are 100% delicious.”',
+                '“Dentists baffled by town that eats nothing but skittles.”',
+                '“Weather forecast: cloudy with a chance of candy.”',
+                '“BREAKING: candy is great, more at 11.”',
+            ];
+            if (tot >= 1e6) p.push('“Skittle economy booming, says candy expert.”', '“Million-skittle fortune raises eyebrows, lowers cavities... wait, raises those too.”');
+            if (tot >= 1e9) p.push('“Skittle billionaire builds house entirely out of candy. Ants approve.”', '“Is there such a thing as too many skittles? Experts say: lol no.”');
+            if (tot >= 1e12) p.push('“Skittle production visible from space.”', '“Moon to be replaced by giant skittle, NASA confirms-ish.”');
+            if (gr > 0) p.push('“Candy grannies report record cookie— er, skittle output.”', '“Grannies knit world\u2019s largest candy wrapper.”');
+            if (gr >= 30 && !G.sour) p.push('“Grannies seem restless lately... and a little sour.”');
+            if (G.sour > 0) p.push('“EVERYTHING TASTES SOUR. SEND HELP. AND SUGAR.”', '“Sour slugs spotted downtown. Residents advised to poke them.”', '“The grannies\u2019 eyes glow green. Probably fine.”');
+            if (G.b[10] > 0) p.push('“Portal to Skittleverse opened; commuters delighted.”');
+            if (G.prestige > 0) p.push('“Legendary candy maker returns from beyond the rainbow.”');
+            return p;
+        }
+        function rotateNews() { const p = newsPool(); $('ticker').textContent = p[Math.floor(Math.random() * p.length)]; }
+        setInterval(rotateNews, 10000);
+
+        /* ================= TABS / STATS / TROPHIES ================= */
+        document.querySelectorAll('.tabBtn').forEach(b => b.onclick = () => {
+            document.querySelectorAll('.tabBtn').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.tabPage').forEach(x => x.classList.remove('active'));
+            b.classList.add('active'); $('page-' + b.dataset.tab).classList.add('active');
+            renderStats(); renderAch();
+        });
+        function chipsAvailable() { return Math.max(0, Math.floor(Math.cbrt(G.allTime / 1e9)) - G.prestige); }
+        function renderStats() {
+            const pg = $('page-stats'); if (!pg.classList.contains('active')) return;
+            const rows = [
+                ['Skittles in bank', fmt(G.bank)],
+                ['Skittles made (this run)', fmt(G.total)],
+                ['Skittles made (all time)', fmt(G.allTime)],
+                ['Skittles per second', fmtSps(cps())],
+                ['Skittles per click', fmt(clickPower())],
+                ['Big skittle clicks', G.clicks.toLocaleString()],
+                ['Handmade skittles', fmt(G.handmade)],
+                ['Golden skittles clicked', G.goldenClicks.toLocaleString()],
+                ['Sour slugs popped', G.slugsPopped.toLocaleString()],
+                ['Buildings owned', G.b.reduce((a, x) => a + x, 0).toLocaleString()],
+                ['Upgrades bought', G.up.size],
+                ['Trophies earned', G.ach.size + ' / ' + ACH.length],
+                ['Rainbow level', (G.ach.size * 4) + '% (' + FLAVOR_NAMES[Math.min(Math.floor(G.ach.size / 25), FLAVOR_NAMES.length - 1)] + ')'],
+                ['Time played', fmtTime((Date.now() - G.start) / 1000)],
+                ['Rainbow Stars (prestige)', G.prestige + ' (+' + G.prestige + '% production)'],
+            ];
+            let h = rows.map(([a, b]) => `<div class="statRow"><span>${a}</span><b>${b}</b></div>`).join('');
+            const c = chipsAvailable();
+            h += `<div id="ascendBox"><div style="font-size:15px;font-weight:800;color:var(--purple);">🌈 TASTE THE RAINBOW 🌈</div>
+  <div style="font-size:13px;color:var(--ink-dim);margin:6px 0;">Ascend to reset your run and earn <b style="color:var(--gold)">Rainbow Stars</b>. Each star gives <b>+1% production forever</b>. You keep your trophies!<br>Stars ready to claim: <b style="color:var(--gold);font-size:16px;">${c}</b><br><span style="font-size:11px;">(earn stars by making more skittles all-time — next star at ${fmt(Math.pow(G.prestige + c + 1, 3) * 1e9)} all-time)</span></div>
+  <button class="bigBtn gold" id="btnAscend" ${c < 1 ? 'disabled' : ''}>✨ Ascend for ${c} star${c === 1 ? '' : 's'}</button></div>`;
+            pg.innerHTML = h;
+            const ab = $('btnAscend'); if (ab) ab.onclick = () => {
+                if (chipsAvailable() < 1) return;
+                if (!confirm('Taste the Rainbow? Your skittles, buildings and upgrades reset — but you gain ' + chipsAvailable() + ' Rainbow Stars (+1% production each, forever) and keep all trophies!')) return;
+                const gained = chipsAvailable();
+                const keep = { allTime: G.allTime, handmade: G.handmade, clicks: G.clicks, goldenClicks: G.goldenClicks, slugsPopped: G.slugsPopped, ach: G.ach, prestige: G.prestige + gained, ascensions: G.ascensions + 1, peakSps: G.peakSps };
+                slugs.forEach(s => s.el.remove()); slugs = []; buffs = {};
+                G = freshGame(keep);
+                toast('🌈 <b>You tasted the rainbow!</b> +' + gained + ' Rainbow Stars!');
+                upKey = 'x'; refreshStore(true); renderStats(); renderBuffs();
+            };
+        }
+        function renderAch() {
+            const pg = $('page-ach'); if (!pg.classList.contains('active')) return;
+            let h = `<h3 class="secHead">Trophies — ${G.ach.size}/${ACH.length}</h3><div id="achGrid">`;
+            for (const a of ACH) {
+                const got = G.ach.has(a.id);
+                h += `<div class="ach ${got ? 'earned' : 'locked'}" data-a="${a.id}">${a.ic}</div>`;
+            }
+            pg.innerHTML = h + '</div>';
+            pg.querySelectorAll('.ach').forEach(d => {
+                const a = ACH[+d.dataset.a];
+                d.onmousemove = e => showTip(`<div class="tn">${a.ic} ${G.ach.has(a.id) ? a.n : '???'}</div><div class="td">${a.d}</div>`, e);
+                d.onmouseleave = hideTip;
+            });
+        }
+        function checkAch() {
+            let got = false;
+            for (const a of ACH) {
+                if (!G.ach.has(a.id) && a.check(G)) { G.ach.add(a.id); got = true; toast(`🏆 Trophy unlocked: <b>${a.n}</b>!`); blip(1400, .2, 'sine', .07); }
+            }
+            if (got) { renderAch(); upKey = 'x'; }
+        }
+        /* ================= SAVE / LOAD ================= */
+        function exportSave() {
+            const data = {
+                v: 1, bank: G.bank, total: G.total, allTime: G.allTime, handmade: G.handmade, clicks: G.clicks,
+                goldenClicks: G.goldenClicks, slugsPopped: G.slugsPopped, b: G.b, up: [...G.up], ach: [...G.ach],
+                sour: G.sour, prestige: G.prestige, ascensions: G.ascensions, peakSps: G.peakSps, start: G.start
+            };
+            return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+        }
+        function importSave(str) {
+            try {
+                const d = JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+                G = freshGame(null);
+                Object.assign(G, {
+                    bank: d.bank || 0, total: d.total || 0, allTime: d.allTime || 0, handmade: d.handmade || 0,
+                    clicks: d.clicks || 0, goldenClicks: d.goldenClicks || 0, slugsPopped: d.slugsPopped || 0,
+                    sour: d.sour || 0, prestige: d.prestige || 0, ascensions: d.ascensions || 0, peakSps: d.peakSps || 0, start: d.start || Date.now()
+                });
+                G.b = Array(NB).fill(0); (d.b || []).forEach((v, i) => { if (i < NB) G.b[i] = v; });
+                G.up = new Set(d.up || []); G.ach = new Set(d.ach || []);
+                slugs.forEach(s => s.el.remove()); slugs = []; buffs = {};
+                upKey = 'x'; refreshStore(true); renderStats(); renderAch(); renderBuffs();
+                toast('📥 <b>Save loaded!</b> Welcome back!');
+                return true;
+            } catch (e) { toast('❌ <b>That save code didn\u2019t work.</b> Check you copied the whole thing!'); return false; }
+        }
+        $('btnExport').onclick = () => { const s = exportSave(); $('saveBox').value = s; $('saveBox').select(); try { document.execCommand('copy'); toast('📤 <b>Save copied!</b> Paste it somewhere safe.'); } catch (e) { toast('📤 <b>Save ready!</b> Copy the code from the box.'); } };
+        $('btnImport').onclick = () => { if ($('saveBox').value.trim()) importSave($('saveBox').value); else toast('Paste your save code in the box first!'); };
+        $('btnShort').onclick = () => { shortNums = !shortNums; $('btnShort').textContent = '🔢 Short numbers: ' + (shortNums ? 'ON' : 'OFF'); refreshStore(true); };
+        $('btnSound').onclick = () => { soundOn = !soundOn; $('btnSound').textContent = (soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF'); };
+        $('btnWipe').onclick = () => { if (confirm('Really wipe EVERYTHING? This deletes all progress, trophies and stars!') && confirm('Last chance — totally sure?')) { slugs.forEach(s => s.el.remove()); slugs = []; buffs = {}; G = freshGame(null); upKey = 'x'; refreshStore(true); renderStats(); renderAch(); renderBuffs(); toast('💥 Fresh start!'); } };
+        $('bakeryName').onclick = () => { const n = prompt('Name your candy shop:', $('bakeryName').textContent.replace('🍬 ', '')); if (n) $('bakeryName').textContent = n.slice(0, 30); };
+
+        /* buy amount buttons */
+        document.querySelectorAll('#buyRow button[data-amt]').forEach(b => b.onclick = () => {
+            buyAmt = +b.dataset.amt; sellMode = false;
+            document.querySelectorAll('#buyRow button').forEach(x => { x.classList.remove('on', 'sellOn'); });
+            b.classList.add('on'); refreshStore(true);
+        });
+        $('sellBtn').onclick = () => {
+            sellMode = !sellMode;
+            document.querySelectorAll('#buyRow button').forEach(x => x.classList.remove('on', 'sellOn'));
+            if (sellMode) $('sellBtn').classList.add('sellOn');
+            else document.querySelector('#buyRow button[data-amt="' + buyAmt + '"]').classList.add('on');
+            refreshStore(true);
+        };
+        document.addEventListener('mousemove', e => { if (tip.style.display === 'block') moveTip(e); });
+
+        /* ================= MAIN LOOP ================= */
+        let acc = 0, slow = 0;
+        function loop(now) {
+            const dt = Math.min((now - lastT) / 1000, 1); lastT = now;
+            const c = cps();
+            if (c > 0) { earn(c * dt); }
+            if (c > G.peakSps) G.peakSps = c;
+            // slugs nibble
+            if (slugs.length) for (const s of slugs) s.eaten += rawCps() * 0.05 * dt;
+            // golden skittle timer
+            if (Date.now() >= nextGolden) { spawnGolden(); scheduleGolden(); }
+            // slug spawner
+            if (G.sour > 0 && Date.now() >= nextSlug) {
+                if (slugs.length < 10 && Math.random() < 0.5) spawnSlug();
+                nextSlug = Date.now() + (G.sour === 1 ? 45 : 25) * 1000 * (0.5 + Math.random());
+            }
+            // UI updates
+            $('bank').innerHTML = fmt(G.bank) + ' <small>skittles</small>';
+            $('sps').textContent = 'per second: ' + fmtSps(c) + (slugs.length ? ` (🐌×${slugs.length} nibbling!)` : '');
+            acc += dt;
+            if (acc > 0.25) { acc = 0; refreshStore(); renderBuffs(); }
+            slow += dt;
+            if (slow > 1) { slow = 0; checkAch(); renderStats(); }
+            requestAnimationFrame(loop);
+        }
+
+        /* ================= INIT ================= */
+        buildStore(); refreshStore(true); renderStats(); renderAch(); rotateNews(); renderBuffs();
+        window.addEventListener('resize', () => slugs.forEach(positionSlug));
+        setInterval(() => slugs.forEach(positionSlug), 2000);
+        toast('🍬 <b>Welcome!</b> Click the giant skittle to start!');
+        requestAnimationFrame(loop);
+    </script>
+</body>
+
+</html>
